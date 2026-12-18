@@ -54,12 +54,20 @@ ContinueLoop:
 
     Dim materials() As String
     Dim material As Variant
-    ReDim Preserve materials(materialsQty.Count - 1)
-    cnt = 0
-    For Each material In materialsQty.Keys()
-        materials(cnt) = CStr(material)
-        cnt = cnt + 1
-    Next material
+    '外側のForループでtotalが全て0だったら、materialsQtyが初期化されないので、ここで初期化する
+    if materialsQty Is Nothing Then
+        Set materialsQty = CreateObject("Scripting.Dictionary")
+    End If
+        
+    'materialsQtyが空の場合は、materialsも未初期化配列を返す
+    if materialsQty.Count > 0 then
+        ReDim materials(materialsQty.Count - 1)
+        cnt = 0
+        For Each material In materialsQty.Keys()
+            materials(cnt) = CStr(material)
+            cnt = cnt + 1
+        Next material
+    End If
 
 
     Dim newMixTable As newMixTable
@@ -128,7 +136,8 @@ End Sub
 
 
 Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
-     ByVal sampleCreationConditionCodeCol As Integer) As SingleLineMixTable
+     ByVal sampleCreationConditionCodeCol As Integer, _
+     ByVal newMixTable As NewMixTable) As SingleLineMixTable
 
     Dim cnt As Integer
     Dim i As Integer
@@ -172,6 +181,9 @@ Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
         Set singleLineMixTable = New SingleLineMixTable
         call singleLineMixTable.setMixPercentCodes(mixPercentCodes)
         call singleLineMixTable.setMaterialsCol(materialsCol)
+        call singleLineMixTable.setSampleCreationConditionCodeCol( _
+                                      sampleCreationConditionCodeCol)
+        call singleLineMixTable.setNewMixTable(newMixTable)
         Set CreateSingleLineMixTableInstance = SingleLineMixTable
         Exit Function
     End If
@@ -219,6 +231,7 @@ Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
     call singleLineMixTable.setMaterialsCol(materialsCol)
     call singleLineMixTable.setSampleCreationConditionCodeCol( _
                                  sampleCreationConditionCodeCol)
+    call singleLineMixTable.setNewMixTable(newMixTable)
     Set CreateSingleLineMixTableInstance = SingleLineMixTable
     
 

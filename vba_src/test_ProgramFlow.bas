@@ -18,7 +18,7 @@ Sub test_programFlow()
     Dim materialsQty As Object
     Dim newMixTable As newMixTable
 
-    With Sheets("作業用")
+    With Sheets("test_作業用")
         baseMixTable = .range(BASE_MIX_TABLE).value
         addMixTable = .range(ADD_MIX_TABLE).value
     End With
@@ -31,7 +31,7 @@ Sub test_programFlow()
     Dim singleLineMixTable As SingleLineMixTable
     Dim mixTable As Variant
     Dim sampleCreationConditionCodeCol As Integer
-    With Sheets("test")
+    With Sheets("test_実験データ")
         Dim cols As Variant
         Dim lastCol As Integer
         lastCol = .Cells(1, .Columns.Count).End(xlToLeft).Column
@@ -55,8 +55,10 @@ Sub test_programFlow()
     End If
 
     Set singleLineMixTable = InstanceFactory.CreateSingleLineMixTableInstance _
-                                   (mixTable, sampleCreationConditionCodeCol)
+                        (mixTable, sampleCreationConditionCodeCol, newMixTable)
 
+
+    call SingleLineMixTable.addNewMaterials()
 
     Dim newTableCol() As String
     newTableCol = newMixTable.getNewMaterialsCol()

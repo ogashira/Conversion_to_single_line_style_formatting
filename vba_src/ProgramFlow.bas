@@ -94,51 +94,10 @@ Sub programFlow()
     End If
 
     Set singleLineMixTable = InstanceFactory.CreateSingleLineMixTableInstance _
-                                   (mixTable, sampleCreationConditionCodeCol)
+                         (mixTable, sampleCreationConditionCodeCol, newMixTable)
 
+    call SingleLineMixTable.addNewMaterials()
 
-    Dim newTableCol() As String
-    newTableCol = newMixTable.getNewMaterialsCol()
-    if HasElements.HasElements(newTableCol) then
-        For i = LBound(newTableCol) To UBound(newTableCol)
-            Debug.Print newTableCol(i)
-        Next i
-    End If 
-
-
-    Dim instances() As MixQtyCode
-    instances = newMixTable.getMixQtyCodes()
-    if HasElements.HasElements(instances) then
-        For i = LBound(instances) To UBound(instances)
-            Debug.Print instances(i).getMaterialsPercent()("V-5510")
-        Next i
-    End If
-
-    Debug.Print "--------------------"
-
-    Dim tableCol() As String
-    tableCol = singleLineMixTable.getMaterialsCol()
-    if HasElements.HasElements(tableCol) then
-        For i = LBound(tableCol) To UBound(tableCol)
-            Debug.Print tableCol(i)
-        Next i
-    End If
-
-    Dim j As Integer
-    Dim mixPercentCodes() As MixPercentCode
-    Dim materialsPercent() As Single
-    mixPercentCodes = singleLineMixTable.getMixPercentCodes()
-    if HasElements.HasElements(mixPercentCodes) then
-        Debug.Print "mixPercentCodes" Ubound(mixPercentCodes) - LBound(mixPercentCodes) + 1
-        For i = LBound(mixPercentCodes) To UBound(mixPercentCodes)
-            materialsPercent = mixPercentCodes(i).getMaterialsPercent()
-            If HasElements.HasElements(materialsPercent) then
-                For j = LBound(materialsPercent) To UBound(materialsPercent)
-                    Debug.Print materialsPercent(j)
-                Next j
-            End If
-        Next i
-    End If
     
 
 

@@ -3,8 +3,8 @@ import sys
 import win32com.client
 
 # --- 設定項目 ---
-EXCEL_FILE = r"D:\projects\vbaForVim\1行配合変換\04_実験データ_履歴.xlsm"  # 対象のExcelファイル（絶対パス）
-SRC_DIR = r"D:\projects\vbaForVim\1行配合変換\vba_src"          # VBAコードを保存するフォルダ
+EXCEL_FILE = r"D:\projects\vbaForVim\Conversion_to_single_line_style_formatting\04_実験データ_履歴.xlsm"  # 対象のExcelファイル（絶対パス）
+SRC_DIR = r"D:\projects\vbaForVim\Conversion_to_single_line_style_formatting\vba_src"          # VBAコードを保存するフォルダ
 
 # VBAコンポーネントの種類定数
 VBEXT_CT_STD_MODULE = 1    # 標準モジュール (.bas)
