@@ -7,6 +7,8 @@ Function CreateNewMixTableInstance(ByRef baseMixTable As Variant, _
     Dim cnt As Integer
     Dim i As Integer
     Dim materialsQty As Object
+    Dim mixQtyCodes() As MixQtyCode
+
 
     cnt = 0
     For i = LBound(addMixTable, 2) + 1 To UBound(addMixTable, 2)
@@ -39,7 +41,6 @@ Function CreateNewMixTableInstance(ByRef baseMixTable As Variant, _
             GoTo ContinueLoop
         End If
 
-        Dim mixQtyCodes() As MixQtyCode
         Dim mixQtyCodeInstance As MixQtyCode
         Set mixQtyCodeInstance = New MixQtyCode
         Call mixQtyCodeInstance.setCodeName(codeName)
@@ -152,8 +153,7 @@ Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
 
 
     '行のデータが無い場合は、空のtestDate,testNo,codeNameをセットするが、
-    '行データがなくても原料名が存在する場合は、原料名:0 のmaterialsPercent
-    'をセットする
+    '行データがなくても原料名が存在する場合は、materialsColは作る。
     If UBound(mixTable, 1) < 2 Then
         '未初期化の配列を作る
         Dim materialsPercentEmpty() As Single

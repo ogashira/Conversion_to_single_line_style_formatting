@@ -40,12 +40,12 @@ End Function
 
 Public Sub addNewMaterials()
     Dim missingMaterials() As String
-    missingMaterials = getMissingMaterials()
+    missingMaterials = getMissingMaterials_()
     Debug.Print "missingMaterials: " & Join(missingMaterials, ", ")
 End Sub
 
 
-private Function getMissingMaterials() As String()
+private Function getMissingMaterials_() As String()
     Dim i As Integer
     Dim j As Integer
     Dim cnt As Integer
@@ -60,11 +60,13 @@ private Function getMissingMaterials() As String()
         Exit Function
     End If  
 
-    'materialsCol_が初期化の場合は、materialsCol_を初期化する
+    'materialsCol_が未初期化の場合は、materialsCol_を初期化する
     if Not HasElements.hasElements(materialsCol_) Then
         Redim materialsCol_(0)
     End If
 
+    'newMaterialsの各要素がmaterialsCol_に存在するかを確認し、
+    '存在しない場合はmissingMaterialsに追加する
     cnt = 0
     for i = LBound(newMaterials) To UBound(newMaterials)
         isExist = False
