@@ -16,5 +16,5 @@ __pycache__
 pngs/
 *.json
 cybozu_ini/
-.xlsx
-.xlsm
+*.xlsx
+*.xlsm
