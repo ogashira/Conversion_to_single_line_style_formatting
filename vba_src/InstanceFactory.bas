@@ -19,21 +19,36 @@ Function CreateNewMixTableInstance(ByRef baseMixTable As Variant, _
 
         Set materialsQty = CreateObject("Scripting.Dictionary")
 
-        Dim qty As Single
+        Dim qty As Double
         If IsNumeric(addMixTable(2, i)) Then
             qty = addMixTable(2, i)
         Else
             qty = 0
         End If
 
-        'まずはbase配合の原料名と数量を取得する
-        Call createMaterialsQtyForBaseMaterials_(materialsQty, qty, baseMixTable)
+        'まずはbase配合の原料名と数量を取得するが、
+        'addMixTableの２行目が全て０，空の場合は実行しない
+        dim isExistNonZeroQty As Boolean
+        Dim j As Integer
+        isExistNonZeroQty = False
+        For j = LBound(addMixTable, 2) + 1 To UBound(addMixTable, 2)
+            If IsNumeric(addMixTable(2, j)) Then
+                If addMixTable(2, j) > 0 Then
+                    isExistNonZeroQty = True
+                    Exit For
+                End If
+            End If
+        Next j
+        If isExistNonZeroQty Then
+            Call createMaterialsQtyForBaseMaterials_(materialsQty, _ 
+                                                   qty, baseMixTable)
+        End If
         '次に添加配合の原料名と数量を取得する
         Call createMaterialsQtyForAddMaterials_(materialsQty, i, addMixTable)
 
         'ここからインスタンス生成
         Dim codeName As String
-        Dim totalQty As Single
+        Dim totalQty As Double
         codeName = range(TEST_NO) & addMixTable(1, i) 'TEST_NO="B2"の値を取得
         totalQty = addMixTable(UBound(addMixTable, 1), i)
             
@@ -81,13 +96,13 @@ End Function
 
 
 Sub createMaterialsQtyForBaseMaterials_(ByRef materialsQty As Object, _
-                                       ByVal qty As Single, _
+                                       ByVal qty As Double, _
                                        ByVal baseMixTable As Variant)
     'materialsQtyを作る {"UL200": 0.5, "M-471": 15, ....}
     'まずはbase配合の原料名と数量を取得する
-    Dim baseTotal As Single
+    Dim baseTotal As Double
     Dim baseMaterial As String
-    Dim baseMaterialQty As Single
+    Dim baseMaterialQty As Double
     baseTotal = baseMixTable(UBound(baseMixTable, 1), 2)
 
     Dim i As Integer
@@ -115,7 +130,7 @@ Sub createMaterialsQtyForAddMaterials_(ByRef materialsQty As Object, _
                                     ByVal mixQtyCodeCol As Integer, _
                                     ByVal addMixTable As Variant)
     Dim addMaterial As String
-    Dim addMaterialQty As Single
+    Dim addMaterialQty As Double
 
     Dim i As Integer
     For i = LBound(addMixTable, 1) + 2 To UBound(addMixTable, 1) - 1
@@ -137,7 +152,7 @@ End Sub
 
 
 Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
-     ByVal sampleCreationConditionCodeCol As Integer, _
+     ByVal mixStopCol As Integer, _
      ByVal newMixTable As NewMixTable) As SingleLineMixTable
 
     Dim cnt As Integer
@@ -156,11 +171,11 @@ Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
     '行データがなくても原料名が存在する場合は、materialsColは作る。
     If UBound(mixTable, 1) < 2 Then
         '未初期化の配列を作る
-        Dim materialsPercentEmpty() As Single
-        If UBound(mixTable, 2) < LBound(mixTable, 2) + 3 Then
+        Dim materialsPercentEmpty() As Double
+        If UBound(mixTable, 2) < LBound(mixTable, 2) + MIX_START_PLUS Then
         Else
             cnt = 0
-            For j = LBound(mixTable, 2) + 3 To UBound(mixTable, 2)
+            For j = LBound(mixTable, 2) + MIX_START_PLUS To UBound(mixTable, 2)
                 Redim Preserve materialsCol(cnt)
                 materialsCol(cnt) = mixTable(1, j)
                 cnt = cnt + 1
@@ -181,8 +196,8 @@ Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
         Set singleLineMixTable = New SingleLineMixTable
         call singleLineMixTable.setMixPercentCodes(mixPercentCodes)
         call singleLineMixTable.setMaterialsCol(materialsCol)
-        call singleLineMixTable.setSampleCreationConditionCodeCol( _
-                                      sampleCreationConditionCodeCol)
+        call singleLineMixTable.setMixStopCol( _
+                                      mixStopCol)
         call singleLineMixTable.setNewMixTable(newMixTable)
         Set CreateSingleLineMixTableInstance = SingleLineMixTable
         Exit Function
@@ -191,7 +206,7 @@ Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
     '2行目以降のデータがある場合は、必ず原料名が存在する。validation済
     'materialsColを作る
     cnt=0
-    For j = LBound(mixTable, 2) + 3 To UBound(mixTable, 2)
+    For j = LBound(mixTable, 2) + MIX_START_PLUS To UBound(mixTable, 2)
         Redim Preserve materialsCol(cnt)
         materialsCol(cnt) = mixTable(1, j)
         cnt = cnt + 1
@@ -202,10 +217,10 @@ Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
     For i = LBound(mixTable, 1) + 1 To UBound(mixTable, 1)
 
         Dim arrCnt As Integer
-        Dim materialsPercent() As Single
+        Dim materialsPercent() As Double
 
         arrCnt = 0
-        For j = LBound(mixTable, 2) + 3 To UBound(mixTable, 2)
+        For j = LBound(mixTable, 2) + MIX_START_PLUS To UBound(mixTable, 2)
             Redim Preserve materialsPercent(arrCnt) 
             materialsPercent(arrCnt) = mixTable(i, j)
             arrCnt = arrCnt + 1
@@ -229,8 +244,8 @@ Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
     Set singleLineMixTable = New SingleLineMixTable
     call singleLineMixTable.setMixPercentCodes(mixPercentCodes)
     call singleLineMixTable.setMaterialsCol(materialsCol)
-    call singleLineMixTable.setSampleCreationConditionCodeCol( _
-                                 sampleCreationConditionCodeCol)
+    call singleLineMixTable.setMixStopCol( _
+                                 mixStopCol)
     call singleLineMixTable.setNewMixTable(newMixTable)
     Set CreateSingleLineMixTableInstance = SingleLineMixTable
     

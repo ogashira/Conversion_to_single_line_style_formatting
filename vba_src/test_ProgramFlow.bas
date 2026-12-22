@@ -4,9 +4,9 @@ Option Explicit
 Sub test_programFlow()
     '実験Noのバリデーション
     Dim errorMessage As String
-    errorMessage = Validation.validationTestNo()
+    errorMessage = test_Validation.test_validationTestNo()
     If errorMessage <> "" Then
-        MsgBox errorMessage & "処理を中止します。"
+        MsgBox errorMessage & vbCrLf & "処理を中止します。"
         Exit Sub
     End If
 
@@ -16,49 +16,63 @@ Sub test_programFlow()
 
     Dim i As Integer
     Dim materialsQty As Object
-    Dim newMixTable As newMixTable
+    Dim newMixTable As test_NewMixTable
 
     With Sheets("test_作業用")
         baseMixTable = .range(BASE_MIX_TABLE).value
         addMixTable = .range(ADD_MIX_TABLE).value
     End With
 
-    Set newMixTable = InstanceFactory.CreateNewMixTableInstance _
+    'baseMixTableのバリデーション
+    errorMessage = test_Validation.test_validationBaseMixTable(baseMixTable)
+    If errorMessage <> "" Then
+        MsgBox errorMessage & vbCrLf & "処理を中止します。"
+        Exit Sub
+    End If
+    'addMixTableのバリデーション
+    errorMessage = test_Validation.test_validationAddMixTable(addMixTable)
+    If errorMessage <> "" Then
+        MsgBox errorMessage & vbCrLf & "処理を中止します。"
+        Exit Sub
+    End If
+
+    Set newMixTable = test_InstanceFactory.CreateNewMixTableInstance _
                                              (baseMixTable, addMixTable)
 
     ' SingleLineMixTableのインスタンスを生成する
-    ' "サンプル作成条件コード"の列を取得する
-    Dim singleLineMixTable As SingleLineMixTable
+    ' "サンプル作成条件コード"(MIX_STOP_STR)の列を取得する
+    Dim singleLineMixTable As test_SingleLineMixTable
     Dim mixTable As Variant
-    Dim sampleCreationConditionCodeCol As Integer
+    Dim mixStopCol As Integer
     With Sheets("test_実験データ")
         Dim cols As Variant
         Dim lastCol As Integer
         lastCol = .Cells(1, .Columns.Count).End(xlToLeft).Column
         cols = .range(.Cells(1, 1), .Cells(1, lastCol)).value
         For i = 1 To UBound(cols, 2)
-            If cols(1, i) = "サンプル作成条件コード" Then
-                sampleCreationConditionCodeCol = i
+            If cols(1, i) = MIX_STOP_STR Then
+                mixStopCol = i
                 Exit For
             End If
         Next i
 
         mixTable = .range("A1").CurrentRegion.Resize _
-                      (, sampleCreationConditionCodeCol - 1).value
+                      (, mixStopCol - 1).value
     End With
 
     'mixTableのバリデーション
-    errorMessage = Validation.validationSingleLineMixTable(mixTable)
+    errorMessage = test_Validation.test_validationSingleLineMixTable(mixTable)
     If errorMessage <> "" Then
-        MsgBox errorMessage & "処理を中止します。"
+        MsgBox errorMessage & vbCrLf & "処理を中止します。"
         Exit Sub
     End If
 
-    Set singleLineMixTable = InstanceFactory.CreateSingleLineMixTableInstance _
-                        (mixTable, sampleCreationConditionCodeCol, newMixTable)
+    Set singleLineMixTable = test_InstanceFactory.CreateSingleLineMixTableInstance _
+                        (mixTable, mixStopCol, newMixTable)
 
 
-    call SingleLineMixTable.addNewMaterials()
+    call singleLineMixTable.addNewMaterials()
+    call newMixTable.showStanderdMix()
 
     Dim newTableCol() As String
     newTableCol = newMixTable.getNewMaterialsCol()
@@ -89,7 +103,7 @@ Sub test_programFlow()
 
     Dim j As Integer
     Dim mixPercentCodes() As MixPercentCode
-    Dim materialsPercent() As Single
+    Dim materialsPercent() As Double
     mixPercentCodes = singleLineMixTable.getMixPercentCodes()
     if HasElements.HasElements(mixPercentCodes) then
         For i = LBound(mixPercentCodes) To UBound(mixPercentCodes)

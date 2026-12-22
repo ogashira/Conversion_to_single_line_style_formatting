@@ -11,8 +11,10 @@ Option Explicit
 
 Private mixPercentCodes_() As MixPercentCode
 Private materialsCol_() As String
-Private sampleCreationConditionCodeCol_ As Integer
+Private mixStopCol_ As Integer
 Private newMixTable_ As NewMixTable
+Private resultMaterialsCol_() As String
+
 
 Public Sub setMixPercentCodes(ByRef mixPercentCodes() As MixPercentCode)
     mixPercentCodes_ = mixPercentCodes
@@ -26,8 +28,8 @@ Public Sub setNewMixTable(ByRef newMixTable As NewMixTable)
     Set newMixTable_ = newMixTable
 End Sub
 
-Public Sub setSampleCreationConditionCodeCol(ByVal sampleCreationConditionCodeCol As Integer)
-    sampleCreationConditionCodeCol_ = sampleCreationConditionCodeCol
+Public Sub setMixStopCol(ByVal mixStopCol As Integer)
+    mixStopCol_ = mixStopCol
 End Sub
 
 Public Function getMixPercentCodes() As MixPercentCode()
@@ -38,11 +40,46 @@ Public Function getMaterialsCol() As String()
     getMaterialsCol = materialsCol_
 End Function
 
+
 Public Sub addNewMaterials()
     Dim missingMaterials() As String
+    Dim addCols As Integer
     missingMaterials = getMissingMaterials_()
+    addCols = UBound(missingMaterials) - LBound(missingMaterials) + 1
+    'TODO: 後で消す
     Debug.Print "missingMaterials: " & Join(missingMaterials, ", ")
+
+    '列をmissingMaterialsの数だけ追加する
+    with Sheets("実験データ")
+        .Range(.Cells(1, mixStopCol_),.Cells(1, mixStopCol_ + addCols -1)). _
+                                                        EntireColumn.Insert
+    End With
+
+    'resultMaterialsCol_を更新する
+    Redim resultMaterialsCol_(0 To UBound(materialsCol_) + addCols)
+    dim cnt As Integer
+    dim i As Integer
+    cnt = 0
+    for i = LBound(materialsCol_) To UBound(materialsCol_)
+        resultMaterialsCol_(cnt) = materialsCol_(i)
+        cnt = cnt + 1
+    Next i
+    for i = LBound(missingMaterials) To UBound(missingMaterials)
+        resultMaterialsCol_(cnt) = missingMaterials(i)
+        cnt = cnt + 1
+    Next i
+
+    'TODO: 後で消す
+    Debug.Print "resultMaterialsCol_: " & Join(resultMaterialsCol_, ", ")
+
+    'MixPercentCodeの配列(materialsPercent_)を更新する
+    For i = LBound(mixPercentCodes_) To UBound(mixPercentCodes_)
+        call mixPercentCodes_(i).addNewMaterialsPercent(missingMaterials)
+    Next i
+
+
 End Sub
+
 
 
 private Function getMissingMaterials_() As String()
@@ -56,7 +93,7 @@ private Function getMissingMaterials_() As String()
 
     'newMaterialsが空または未初期化の場合は、missingMaterialsも未初期化配列を返す
     if Not HasElements.hasElements(newMaterials) Then
-        getMissingMaterials = missingMaterials
+        getMissingMaterials_ = missingMaterials
         Exit Function
     End If  
 
@@ -82,6 +119,6 @@ private Function getMissingMaterials_() As String()
             cnt = cnt + 1
         End If
     Next i
-    getMissingMaterials = missingMaterials
+    getMissingMaterials_ = missingMaterials
 
 End Function
