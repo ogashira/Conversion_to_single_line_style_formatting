@@ -8,6 +8,8 @@ Public Const TEST_NO As String = "B1"
 Public Const BASE_MIX_TABLE As String = "A2:C28"
 'add配合表
 Public Const ADD_MIX_TABLE As String = "E2:U28"
+'standerd配合表の出力セル
+Public Const STD_MIX_TABLE_CELL As String = "E31"
 
 'base配合の先頭行
 Public Const STT_BASE_ROW As Integer = 3
@@ -35,3 +37,5 @@ Public Const STT_MIX_QTY_CODE_COL As Integer = 6
 Public Const MIX_STOP_STR As String = "サンプル作成条件コード"
 '配合スタートプラス。LBoundにプラスすることで、配合データの先頭列を取得する
 Public Const MIX_START_PLUS As Integer = 3
+'配合が始まる前の列数
+public Const BEFORE_MIX_COLS As Integer = 3

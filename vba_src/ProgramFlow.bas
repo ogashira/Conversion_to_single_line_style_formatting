@@ -1,45 +1,6 @@
 Attribute VB_Name = "ProgramFlow"
 Option Explicit
  
-'base配合の先頭行
-'Public Const STT_BASE_ROW As Integer = 3
-'base配合の最終行
-'Public Const LAST_BASE_ROW As Integer = 27
-'standard配合の先頭行
-'Public Const STT_STANDARD_ROW As Integer = 32
-'standard配合の最終行
-'Public Const LAST_STANDARD_ROW As Integer = 56
-'standerd配合の配合名の行
-'Public Const STD_MIX_ROW As Integer = 31
-
-'base配合の原料名の列
-'Public Const BASE_MATERIAL_COL As Integer = 1
-'最終列
-'Public Const LAST_COL As Integer = 21
-'standard配合の原料名の列
-'Public Const ADD_MATERIAL_COL As Integer = 5
-'standard配合の配合名の先頭列
-'Public Const STT_MIX_QTY_CODE_COL As Integer = 6
-
-Sub init_sheet()
-'sheets("基本配合")の初期化
-    With Sheets("作業用")
-        .Activate
-        .unprotect Password:="sowhat"
-        .range(Cells(STD_MIX_ROW, _
-            STT_MIX_QTY_CODE_COL), _
-            Cells(STD_MIX_ROW, LAST_COL)).ClearContents
-        .range(Cells(STT_STANDARD_ROW, _
-            ADD_MATERIAL_COL), _
-            Cells(LAST_STANDARD_ROW, ADD_MATERIAL_COL)).ClearContents
-        .range(Cells(STT_STANDARD_ROW, _
-            ADD_MATERIAL_COL), _
-            Cells(LAST_STANDARD_ROW, _
-            ADD_MATERIAL_COL)).ClearContents
-    End With
-End Sub
-
-
 Sub programFlow()
     '実験Noのバリデーション
     Dim errorMessage As String
@@ -69,7 +30,8 @@ Sub programFlow()
         Exit Sub
     End If
     'addMixTableのバリデーション
-    errorMessage = Validation.validationAddMixTable(addMixTable)
+    errorMessage = Validation.validationAddMixTable(addMixTable, _
+                                                     baseMixTable)
     If errorMessage <> "" Then
         MsgBox errorMessage & vbCrLf & "処理を中止します。"
         Exit Sub
@@ -109,12 +71,32 @@ Sub programFlow()
     Set singleLineMixTable = InstanceFactory.CreateSingleLineMixTableInstance _
                          (mixTable, mixStopCol, newMixTable)
 
-    call SingleLineMixTable.addNewMaterials()
-    call newMixTable.showStanderdMix()
+    '初期状態のlastRowを取得しておく。後にここから下に縦罫線を引くために使用する
+    Dim firstLastRow As Integer
+    firstLastRow = Sheets("実験データ").Cells(Rows.Count, 2).End(xlUp).Row
 
+    'missingMaterialsを作って、resultMaterialsCol_を完成させ、
+    'missingMaterialsの要素数だけ、実験データの列を追加する
+    call singleLineMixTable.addNewMaterials()
     
+    '追加する配合のパーセントの配列をMixQtyCodeクラスに作る
+    call singleLineMixTable.createNewMaterialsPercent()
 
+    '作業用シートに、newMixTableのスタンダードミックスを表示する
+    call singleLineMixTable.showStanderdMix()
 
+    'materialsPercentとnewMaterialPercentで同じ配合がある場合は配合コード
+    'materialsPercentと同じにする
+    call singleLineMixTable.arrayComparison()
+
+    'newMaterialsPercentの中だけで、重複する配合がある場合は、配合コードを同じにする
+    call singleLineMixTable.arrayComparisonInNewMaterialsPercent()
+
+    '実験データシートに、パーセント配合を表示する
+    call singleLineMixTable.showMixPercent()
+
+    '配合コードの列の右側に、サンプル作成条件コードの列の左右に、
+    '最終列の左側に、縦罫線を引く
+    call singleLineMixTable.drawBorders(firstLastRow)
+    
 End Sub
-
-

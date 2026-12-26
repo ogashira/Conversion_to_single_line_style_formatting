@@ -4,12 +4,14 @@ Option Explicit
 Function CreateNewMixTableInstance(ByRef baseMixTable As Variant, _
                                   ByRef addMixTable As Variant) As newMixTable
 
+    Dim testNo As String
     Dim cnt As Integer
     Dim i As Integer
     Dim materialsQty As Object
     Dim mixQtyCodes() As MixQtyCode
 
 
+    testNo = "test_" & Sheets("作業用").range(TEST_NO).value 
     cnt = 0
     For i = LBound(addMixTable, 2) + 1 To UBound(addMixTable, 2)
 
@@ -49,7 +51,7 @@ Function CreateNewMixTableInstance(ByRef baseMixTable As Variant, _
         'ここからインスタンス生成
         Dim codeName As String
         Dim totalQty As Double
-        codeName = range(TEST_NO) & addMixTable(1, i) 'TEST_NO="B2"の値を取得
+        codeName = Sheets("作業用").range(TEST_NO) & addMixTable(1, i) 'TEST_NO="B1"の値を取得
         totalQty = addMixTable(UBound(addMixTable, 1), i)
             
         If materialsQty.Count = 0 Then
@@ -58,6 +60,7 @@ Function CreateNewMixTableInstance(ByRef baseMixTable As Variant, _
 
         Dim mixQtyCodeInstance As MixQtyCode
         Set mixQtyCodeInstance = New MixQtyCode
+        Call mixQtyCodeInstance.setTestNo(testNo)
         Call mixQtyCodeInstance.setCodeName(codeName)
         Call mixQtyCodeInstance.setTotalQty(totalQty)
         Call mixQtyCodeInstance.setMaterialsQty(materialsQty)
@@ -148,7 +151,6 @@ Sub createMaterialsQtyForAddMaterials_(ByRef materialsQty As Object, _
     Next i
 
 End Sub
-
 
 
 Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
@@ -249,8 +251,4 @@ Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
     call singleLineMixTable.setNewMixTable(newMixTable)
     Set CreateSingleLineMixTableInstance = SingleLineMixTable
     
-
-
 End Function
-
-

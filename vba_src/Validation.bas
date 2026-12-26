@@ -15,13 +15,13 @@ Function validationTestNo()
     End If
 
     Dim testNos As Variant
-    testNos = Sheets("実験データ").range("b2:b" & lastRow).value
+    testNos = Sheets("実験データ").range("b1:b" & lastRow).value
 
     Dim errorMessage As String
     errorMessage = ""
 
     Dim i As Integer
-    For i = 1 To UBound(testNos, 1)
+    For i = 2 To UBound(testNos, 1)
         Dim array_testNo() As String
         array_testNo = split(testNos(i, 1), "_")
         Dim testNoPart As Integer
@@ -96,7 +96,8 @@ Function validationBaseMixTable(ByRef baseMixTable As Variant) As String
 End Function
 
 
-Function validationAddMixTable(ByRef addMixTable As Variant) As String
+Function validationAddMixTable(ByRef addMixTable As Variant, _
+                               ByRef baseMixTable) As String
     Dim i As Integer
     Dim j As Integer
     Dim colName As String
@@ -111,5 +112,26 @@ Function validationAddMixTable(ByRef addMixTable As Variant) As String
             End If  
         Next j
     Next i
+
+    'addMixTableのbase配合に数値があるのに、baseMixTableの配合量が0の場合はエラー
+    Dim isExistNonZeroQty As Boolean
+    isExistNonZeroQty = False
+    For j = LBound(addMixTable, 2) + 1 To UBound(addMixTable, 2)
+        If IsNumeric(addMixTable(2, j)) Then
+            If addMixTable(2, j) > 0 Then
+                isExistNonZeroQty = True
+                Exit For
+            End If
+        End If
+    Next j
+    If isExistNonZeroQty Then
+        Dim baseTotalQty As Double
+        baseTotalQty = baseMixTable(UBound(baseMixTable, 1), 2)
+        If baseTotalQty <= 0 Then
+            validationAddMixTable = "「作業用」シートの右配合表にbase配合が入力されていますが、" & _
+                                    "左配合表のbase配合量が0です。"
+            exit Function
+        End If
+    End If
 
 End Function
