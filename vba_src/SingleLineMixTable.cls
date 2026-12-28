@@ -10,8 +10,8 @@ Attribute VB_Exposed = False
 Option Explicit
 
 '最初は実験データのデータのみ途中で作業用のデータが追加される
-Private mixPercentCodes_() As MixPercentCode
-Private materialsCol_() As String
+Private mixPercentCodes_() As MixPercentCode  '存在しない場合は未初期化配列
+Private materialsCol_() As String '存在しない場合は未初期化配列
 Private mixStopCol_ As Integer
 Private newMixTable_ As NewMixTable
 Private resultMaterialsCol_() As String
@@ -46,7 +46,7 @@ Public Sub addNewMaterials()
     Dim missingMaterials() As String
     Dim addCols As Integer
 
-    missingMaterials = getMissingMaterials_()
+    missingMaterials = getMissingMaterials_() '未初期化の可能性もある
     if Not HasElements.hasElements(missingMaterials) Then
         resultMaterialsCol_ = materialsCol_
         Exit Sub
@@ -63,6 +63,12 @@ Public Sub addNewMaterials()
     End With
 
     'resultMaterialsCol_を更新する
+    if Not HasElements.hasElements(materialsCol_) Then
+        'materialsCol_が未初期化の場合は、resultMaterialsCol_はmissingMaterialsになる
+        resultMaterialsCol_ = missingMaterials
+        Exit Sub
+    End If
+
     Redim resultMaterialsCol_(0 To UBound(materialsCol_) + addCols)
     dim cnt As Integer
     dim i As Integer
@@ -80,6 +86,10 @@ Public Sub addNewMaterials()
     
    
     'MixPercentCodeの配列(materialsPercent_)を更新する
+    if Not HasElements.hasElements(mixPercentCodes_) Then
+        Exit Sub
+    End If
+
     For i = LBound(mixPercentCodes_) To UBound(mixPercentCodes_)
         call mixPercentCodes_(i).addNewMaterialsPercent(missingMaterials)
     Next i
@@ -103,9 +113,10 @@ private Function getMissingMaterials_() As String()
         Exit Function
     End If  
 
-    'materialsCol_が未初期化の場合は、materialsCol_を初期化する
+    'materialsCol_が未初期化の場合は、newMaterialsの全ての要素がmissingMaterialsになる
     if Not HasElements.hasElements(materialsCol_) Then
-        Redim materialsCol_(0)
+        getMissingMaterials_ = newMaterials
+        Exit Function
     End If
 
     'newMaterialsの各要素がmaterialsCol_に存在するかを確認し、
@@ -143,16 +154,30 @@ End Sub
 Public Sub showMixPercent()
     '実験データシートにMixPercentCodeとMixQtyCodeの各インスタンスの
     'materialsPercent, newMaterialsPercentを表示する
-    '2次元配列用意して、MixPercentCodeとMixQtyCodeにデータを入れてもらう
+    '2次元配列用意して(resultArr)、MixPercentCodeとMixQtyCodeにデータを入れてもらう
     Dim i As Integer
     Dim resultArr() As Variant
     Dim mixQtycodesCnt As Integer
+    Dim mixPercentCodesCnt As Integer
+    Dim resultMaterilsColCnt As Integer
     Dim ubound1 As Integer
     dim ubound2 As Integer
     'mixQtyCodes_の要素数を取得する (追加する配合の行数)
     mixQtycodesCnt = newMixTable_.getMixQtyCodesCnt()
-    ubound1 = Ubound(mixPercentCodes_) + mixQtycodesCnt + 1 '1行目はヘッダー行
-    ubound2 = BEFORE_MIX_COLS + Ubound(resultMaterialsCol_) 
+    if Not HasElements.hasElements(mixPercentCodes_) Then
+        mixPercentCodesCnt = 0
+    Else
+        mixPercentCodesCnt = UBound(mixPercentCodes_) - _
+                                         LBound(mixPercentCodes_) + 1
+    End If
+    if Not HasElements.hasElements(resultMaterialsCol_) Then
+        resultMaterilsColCnt = 0
+    Else
+        resultMaterilsColCnt = UBound(resultMaterialsCol_) - _
+                                         LBound(resultMaterialsCol_) + 1
+    End If
+    ubound1 = mixPercentCodesCnt + mixQtycodesCnt '1行目はヘッダー行
+    ubound2 = BEFORE_MIX_COLS + resultMaterilsColCnt - 1
     Redim resultArr(0 To ubound1, 0 To ubound2)
 
     '既存の実験データをresultArrにコピーする
@@ -160,24 +185,27 @@ Public Sub showMixPercent()
     resultArr(0, 1) = "test_no"
     resultArr(0, 2) = "配合コード"
 
-    For i = LBound(resultMaterialsCol_) To UBound(resultMaterialsCol_)
-        resultArr(0, BEFORE_MIX_COLS + i) = resultMaterialsCol_(i)
-    Next i
+    if HasElements.hasElements(resultMaterialsCol_) Then
+        For i = LBound(resultMaterialsCol_) To UBound(resultMaterialsCol_)
+            resultArr(0, BEFORE_MIX_COLS + i) = resultMaterialsCol_(i)
+        Next i
+    End If
 
     Dim resultArrRow As Integer
-    resultArrRow = 1
-    For i = LBound(mixPercentCodes_) To UBound(mixPercentCodes_)
-        call mixPercentCodes_(i).fillInToResultArr(resultArr, resultArrRow)
-        resultArrRow = resultArrRow + 1
-    Next i
+    resultArrRow = 1 'mixPercentCodesでインクリメントする
+    if HasElements.hasElements(mixPercentCodes_) Then
+        For i = LBound(mixPercentCodes_) To UBound(mixPercentCodes_)
+            call mixPercentCodes_(i).fillInToResultArr(resultArr, resultArrRow)
+        Next i
+    End If
 
     '新しい配合コード(作業用)のデータをresultArrにコピーする
     call newMixTable_.fillInToResultArr(resultArr, resultArrRow)
 
     'resultArrを実験データシートに書き込む
     with Sheets("実験データ")
-        .range(.Cells(1, 1), .Cells(UBound(resultArr, 1) + 1, _
-                        UBound(resultArr, 2) + 1)).value = resultArr
+        .Cells(1, 1).Resize(UBound(resultArr, 1) + 1, _
+                        UBound(resultArr, 2) + 1) = resultArr
     End With
 
 End Sub
@@ -227,7 +255,7 @@ Public Sub drawBorders(ByVal firstLastRow As Integer)
                .Cells(lastRow, lastCol)). _
                Borders(xlEdgeBottom).LineStyle = xlContinuous
     End With
-
+    
     '小数点以下２桁まで表示する
     call setNumberDigitToSecond(firstLastRow, mixStopCol)
 
@@ -247,10 +275,13 @@ Private Sub setNumberDigitToSecond(ByVal firstLastRow As Integer, _
 End Sub
 
 
-Public Sub arrayComparison()
+public Sub arrayComparison()
     '配合の配列同士(materialsPercentとnewMaterialsPercent)を比較して、
     '一致する配列があったらnewMaterialsPercentのcodeName_を
     'materialsPercentのcodeName_と同じにする。
+    if Not HasElements.hasElements(mixPercentCodes_) Then
+        Exit Sub
+    End If
     call newMixTable_.arrayComparison(mixPercentCodes_)
 
 End Sub

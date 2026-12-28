@@ -171,42 +171,7 @@ Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
 
     '行のデータが無い場合は、空のtestDate,testNo,codeNameをセットするが、
     '行データがなくても原料名が存在する場合は、materialsColは作る。
-    If UBound(mixTable, 1) < 2 Then
-        '未初期化の配列を作る
-        Dim materialsPercentEmpty() As Double
-        If UBound(mixTable, 2) < LBound(mixTable, 2) + MIX_START_PLUS Then
-        Else
-            cnt = 0
-            For j = LBound(mixTable, 2) + MIX_START_PLUS To UBound(mixTable, 2)
-                Redim Preserve materialsCol(cnt)
-                materialsCol(cnt) = mixTable(1, j)
-                cnt = cnt + 1
-            Next j
-        End if
-
-        testDate = ""
-        testNo = ""
-        codeName = ""
-        Set mixPercentCode = New MixPercentCode
-        Call mixPercentCode.setMaterialsPercent(materialsPercentEmpty)
-        Call mixPercentCode.setTestDate(testDate)
-        Call mixPercentCode.setTestNo(testNo)
-        Call mixPercentCode.setCodeName(codeName)
-        ReDim Preserve mixPercentCodes(0)
-        Set mixPercentCodes(0) = mixPercentCode
-        ' ここでSingleLineMixTableのインスタンスを生成する
-        Set singleLineMixTable = New SingleLineMixTable
-        call singleLineMixTable.setMixPercentCodes(mixPercentCodes)
-        call singleLineMixTable.setMaterialsCol(materialsCol)
-        call singleLineMixTable.setMixStopCol( _
-                                      mixStopCol)
-        call singleLineMixTable.setNewMixTable(newMixTable)
-        Set CreateSingleLineMixTableInstance = SingleLineMixTable
-        Exit Function
-    End If
-
     '2行目以降のデータがある場合は、必ず原料名が存在する。validation済
-    'materialsColを作る
     cnt=0
     For j = LBound(mixTable, 2) + MIX_START_PLUS To UBound(mixTable, 2)
         Redim Preserve materialsCol(cnt)
@@ -215,6 +180,7 @@ Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
     Next j
 
     'MixPercentCodeのインスタンス配列を作る
+    ' データがない場合は、mixPercentCodesは未初期化配列を返す
     cnt = 0
     For i = LBound(mixTable, 1) + 1 To UBound(mixTable, 1)
 
@@ -249,6 +215,6 @@ Function CreateSingleLineMixTableInstance(ByRef mixTable As Variant, _
     call singleLineMixTable.setMixStopCol( _
                                  mixStopCol)
     call singleLineMixTable.setNewMixTable(newMixTable)
-    Set CreateSingleLineMixTableInstance = SingleLineMixTable
+    Set CreateSingleLineMixTableInstance = singleLineMixTable
     
 End Function

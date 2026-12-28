@@ -4,18 +4,20 @@ Option Explicit
 Function test_validationTestNo()
     'テストNoの重複チェック
     Dim testNo As Integer
-    testNo = Sheets("test_作業用").range("b1").value
+    testNo = Sheets("test_作業用").range(TEST_NO).value
 
     Dim lastRow As Integer
-    lastRow = Sheets("test_実験データ").Cells(rows.Count, 1).End(xlUp).Row
-
-    if lastRow < 2 Then
-        test_validationTestNo = ""
-        exit function
-    End If
-
     Dim testNos As Variant
-    testNos = Sheets("test_実験データ").range("b1:b" & lastRow).value
+    With Sheets("test_実験データ")
+        lastRow = .Cells(.Rows.Count, TEST_NO_COL).End(xlUp).Row
+
+        if lastRow < 2 Then
+            test_validationTestNo = ""
+            exit function
+        End If
+
+        testNos = .range(.cells(1,TEST_NO_COL), .cells(lastRow, TEST_NO_COL)).value
+    End With
 
     Dim errorMessage As String
     errorMessage = ""

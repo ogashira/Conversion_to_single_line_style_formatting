@@ -6,7 +6,7 @@ Sub programFlow()
     Dim errorMessage As String
     errorMessage = Validation.validationTestNo()
     If errorMessage <> "" Then
-        MsgBox errorMessage & "処理を中止します。"
+        MsgBox errorMessage & vbCrLf & "処理を中止します。"
         Exit Sub
     End If
 
@@ -64,7 +64,7 @@ Sub programFlow()
     'mixTableのバリデーション
     errorMessage = Validation.validationSingleLineMixTable(mixTable)
     If errorMessage <> "" Then
-        MsgBox errorMessage & "処理を中止します。"
+        MsgBox errorMessage & vbCrLf & "処理を中止します。"
         Exit Sub
     End If
 
@@ -98,5 +98,9 @@ Sub programFlow()
     '配合コードの列の右側に、サンプル作成条件コードの列の左右に、
     '最終列の左側に、縦罫線を引く
     call singleLineMixTable.drawBorders(firstLastRow)
+
+    Sheets("実験データ").Activate
+    Sheets("実験データ").range("A" & firstLastRow + 1).Select
+    msgBox "配合を追加しました。"
     
 End Sub

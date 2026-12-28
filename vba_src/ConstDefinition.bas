@@ -35,6 +35,8 @@ Public Const STT_MIX_QTY_CODE_COL As Integer = 6
 '実験データシート>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 '配合停止条件コードの列名。この手前までが配合データ
 Public Const MIX_STOP_STR As String = "サンプル作成条件コード"
+'test_noの列番
+Public Const TEST_NO_COL As Integer = 2
 '配合スタートプラス。LBoundにプラスすることで、配合データの先頭列を取得する
 Public Const MIX_START_PLUS As Integer = 3
 '配合が始まる前の列数
