@@ -98,7 +98,7 @@ End Sub
 
 
 
-private Function getMissingMaterials_() As String()
+Private Function getMissingMaterials_() As String()
     Dim i As Integer
     Dim j As Integer
     Dim cnt As Integer
